@@ -1463,7 +1463,7 @@ async function dress(){S.acc=S.acc||[];S.wear=S.wear||{};
  for(const pose of ['think','happy','sad']){
   if(!ids.length&&!wing&&!S.cor){IMG[pose]=IMG0[pose];continue}
   let m=await ldi(SPC?SKIN[S.cor][pose]:IMG0[pose]);if(!m)continue;if(!SPC&&S.cor&&corOf(S.cor))m=recolor(m,corOf(S.cor));const L=[];
-  for(const id of ids){const a=await ldi(ACC[id]);if(!a)continue;
+  for(const id of ids){const a=await ldi(id.startsWith('pet')&&S.home&&S.home.p&&S.home.p[id]&&S.home.p[id].evo&&EVO[id]?EVO[id]:ACC[id]);if(!a)continue;
    if(id.startsWith('pet')){const t=PETP[pose][id]||PETP.think[id];if(t)L.push([a,t[0],t[1],t[2],t[2]*a.height/a.width,t[3],t[4]]);continue}
    for(const k of id.startsWith('laco')?[id+'L',id+'R']:[id]){const t=ACCP[pose][k];if(!t)continue;L.push([a,t[0],t[1],t[2],t[2]*a.height/a.width,t[3]])}}
   const BK=[];if(wing)for(const s of ['L','R']){const a=await ldi(ACCH[wing+s]);const t=ACCP[pose][wing+s];if(a&&t)BK.push([a,t[0],t[1],t[2],t[2]*a.height/a.width,t[3]])}
@@ -1801,9 +1801,9 @@ function homeDay(){if(!homeOn())return '';const h=H_(),t=hToday();
  if(!h.v2){h.v2=1;h.day=t;h.house.forEach(k=>{const p=hp(k);p.bd=t;p.m=0});return ''}
  if(h.day===t)return '';const n=Math.max(1,Math.round((new Date(t)-new Date(h.day||t))/864e5));const last=h.day;h.day=t;return homeAdvance(n,last)}
 function homeAdvance(n,last){const h=H_();let m='';h.house.forEach(k=>{const p=hp(k);const lm=p.fd===last?(p.fe||0):0;const sawWarn=p.ws===last;p.m=lm>=2?0:1;
- if(p.evo&&lm<2&&sawWarn){p.evo=false;p.lv=3;p.love=0;p.m=0;m='Um animal evoluído não comeu depois do aviso e voltou à forma base.'}});return m}
+ if(p.evo&&lm<2&&sawWarn){p.evo=false;p.lv=3;p.love=0;p.m=0;if(S.wear&&S.wear.pet===k)setTimeout(dress,0);m='Um animal evoluído não comeu depois do aviso e voltou à forma base.'}});return m}
 function homeSlots(){const h=H_(),mo=new Date().toISOString().slice(0,7),tgt=Math.min(8,4+Math.floor(h.evos/2));if(h.slots<tgt&&(h.lastSlot!==mo||h.dev)){h.slots++;h.lastSlot=mo;return true}return false}
-function giveItems(out,pc){const h=H_();const x=Math.random(),it={food:0,soap:0,love:0};it[x<.5?'love':x<.75?'food':'soap']=pc>=90?2:1;h.food+=it.food;h.soap+=it.soap;h.love+=it.love;out.items=it}
+function giveItems(out,pc){const h=H_();const x=Math.random(),it={food:0,soap:0,love:0};it[x<.5?'food':x<.75?'love':'soap']=pc>=90?2:1;h.food+=it.food;h.soap+=it.soap;h.love+=it.love;out.items=it}
 let HS=null,HMSG='',HFX=null;
 function casa(){const h=H_();S.acc=S.acc||[];if(!h.seen){h.seen=true;save()}{const dm=homeDay();if(dm)HMSG=dm;save()}if(homeSlots()){HMSG='Ganhaste um lugar novo em casa!';save()}
  const own=Object.keys(ACC).filter(k=>k.startsWith('pet')&&S.acc.includes(k));h.house=h.house.filter(k=>own.includes(k));
@@ -1829,7 +1829,7 @@ function casa(){const h=H_();S.acc=S.acc||[];if(!h.seen){h.seen=true;save()}{con
  <div class="house"><h2>Em casa · ${h.house.length}/${h.slots}</h2><div class="slots">${slots}</div></div>
  ${panel||'<p class="muted">Ainda não tens animais.</p>'}
  <h2 class="sec" style="margin-top:16px">Guardados</h2><div class="store">${store}</div>
- <p class="muted" style="font-size:13px;margin-top:14px">Os animais em casa precisam de banho todos os dias e de comer 2 vezes por dia. Se um animal evoluído não comer 2 vezes, aparece um aviso; se depois do aviso continuar sem comer 2 vezes nesse dia, perde a evolução. Rondas de 80–89% dão uma comida, um sabonete ou um coração; rondas de 90–99% dão 2 da mesma coisa (o coração sai mais vezes). Cada 10 minutos de estudo dá mais um coração. A cada 2 evoluções ganhas um lugar novo em casa (no máximo um por mês).</p>
+ <p class="muted" style="font-size:13px;margin-top:14px">Os animais em casa precisam de banho todos os dias e de comer 2 vezes por dia. Se um animal evoluído não comer 2 vezes, aparece um aviso; se depois do aviso continuar sem comer 2 vezes nesse dia, perde a evolução. Rondas de 80–89% dão uma comida, um sabonete ou um coração; rondas de 90–99% dão 2 da mesma coisa (a comida sai mais vezes). Cada 10 minutos de estudo dá mais um coração. A cada 2 evoluções ganhas um lugar novo em casa (no máximo um por mês).</p>
  ${h.dev?`<div class="note"><b>Modo de teste</b><div class="dev"><button onclick="HMSG=homeAdvance(1)||'Passou um dia de estudo.';save();render()">+1 dia de estudo</button><button onclick="HMSG=homeAdvance(7)||'Passaram 7 dias de estudo.';save();render()">+7 dias</button><button onclick="H_().food+=5;H_().soap+=5;H_().love+=20;save();render()">+ itens</button><button onclick="H_().evos+=2;save();render()">+1 lugar</button><button onclick="H_().dev=false;save();go('home')">Sair do modo de teste</button></div></div>`:''}
  </div>`}
 function houseReveal(){const h=H_();if(h.revealed||!homeOn()||document.getElementById('hrv'))return;h.revealed=true;save();
@@ -1843,7 +1843,7 @@ function hFeed(){const h=H_(),p=hp(HS),t=hToday();if(hMeals(HS)>=2){HMSG='Já co
 function hBath(){const h=H_(),p=hp(HS);const was=hst(HS).stink;if(!was){HMSG='Já tomou banho hoje.';render();return}h.soap--;p.bd=hToday();HMSG='Banho tomado!';HFX={k:HS,t:'foam',was};save();render()}
 function hLove(){const h=H_(),p=hp(HS);if(hMeals(HS)<1){HMSG='Está com fome: dá-lhe comida antes de brincar.';render();return}h.love--;p.love++;HMSG='';
  if(p.love>=10){p.love=0;p.lv++;HMSG='Subiu de nível: '+HLV[Math.min(p.lv,4)]+'!';
-  if(p.lv>=4){p.lv=4;if(EVO[HS]){HMSG='Está a evoluir…';HFX={k:HS,t:'charge'};save();render();const k=HS;setTimeout(()=>{hp(k).evo=true;H_().evos++;HMSG='EVOLUIU!';if(homeSlots())HMSG='EVOLUIU! E ganhaste um lugar novo em casa!';HFX={k,t:'evolve'};save();if(view.name==='casa')render()},5700);return}else HMSG='Nível máximo! Ganhou brilho até a evolução estar pronta.'}}
+  if(p.lv>=4){p.lv=4;if(EVO[HS]){HMSG='Está a evoluir…';HFX={k:HS,t:'charge'};save();render();const k=HS;setTimeout(()=>{hp(k).evo=true;H_().evos++;if(S.wear&&S.wear.pet===k)dress();HMSG='EVOLUIU!';if(homeSlots())HMSG='EVOLUIU! E ganhaste um lugar novo em casa!';HFX={k,t:'evolve'};save();if(view.name==='casa')render()},5700);return}else HMSG='Nível máximo! Ganhou brilho até a evolução estar pronta.'}}
  HFX={k:HS,t:'heart'};save();render()}
 function hStore(){const h=H_();h.house=h.house.filter(k=>k!==HS);HMSG='Foi dormir.';save();render()}
 function hHouse(){const h=H_();h.house.push(HS);{const p=hp(HS);p.bd=hToday();p.m=0}HMSG='Chegou a casa!';save();render()}
