@@ -1803,7 +1803,7 @@ function homeDay(){if(!homeOn())return '';const h=H_(),t=hToday();
 function homeAdvance(n,last){const h=H_();let m='';h.house.forEach(k=>{const p=hp(k);const lm=p.fd===last?(p.fe||0):0;const sawWarn=p.ws===last;p.m=lm>=2?0:1;
  if(p.evo&&lm<2&&sawWarn){p.evo=false;p.lv=3;p.love=0;p.m=0;if(S.wear&&S.wear.pet===k)setTimeout(dress,0);m='Um animal evoluído não comeu depois do aviso e voltou à forma base.'}});return m}
 function homeSlots(){const h=H_(),mo=new Date().toISOString().slice(0,7),tgt=Math.min(8,4+Math.floor(h.evos/2));if(h.slots<tgt&&(h.lastSlot!==mo||h.dev)){h.slots++;h.lastSlot=mo;return true}return false}
-function giveItems(out,pc){const h=H_();const x=Math.random(),it={food:0,soap:0,love:0};it[x<.5?'food':x<.75?'love':'soap']=pc>=90?2:1;h.food+=it.food;h.soap+=it.soap;h.love+=it.love;out.items=it}
+function giveItems(out,pc){const h=H_();const x=Math.random(),it={food:0,soap:0,love:0};it[x<.6?'food':x<.85?'love':'soap']=pc>=90?2:1;h.food+=it.food;h.soap+=it.soap;h.love+=it.love;out.items=it}
 let HS=null,HMSG='',HFX=null;
 function casa(){const h=H_();S.acc=S.acc||[];if(!h.seen){h.seen=true;save()}{const dm=homeDay();if(dm)HMSG=dm;save()}if(homeSlots()){HMSG='Ganhaste um lugar novo em casa!';save()}
  const own=Object.keys(ACC).filter(k=>k.startsWith('pet')&&S.acc.includes(k));h.house=h.house.filter(k=>own.includes(k));
